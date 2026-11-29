@@ -116,7 +116,10 @@
     const ns = distinct(4, () => r(1, 20)); return match('Nối số La Mã với số tương ứng:', ns.map((n) => ({ l: roman(n), r: String(n) })), 'I = 1, V = 5, X = 10.');
   };
   G.chuvi = () => {
-    const t = r(0, 2);
+    const t = r(0, 5);
+    if (t === 3) { const a = r(3, 15), b = r(3, 15), c = r(3, 15), d = r(3, 15); return fill1(`Hình tứ giác có bốn cạnh dài ${a} cm, ${b} cm, ${c} cm, ${d} cm. Chu vi hình tứ giác là:`, a + b + c + d, `Chu vi = tổng độ dài bốn cạnh: ${a} + ${b} + ${c} + ${d} = ${a + b + c + d} (cm).`, 'cm'); }
+    if (t === 4) { const d = r(8, 30), w = r(3, d - 2); return fill1(`Một mảnh vườn hình chữ nhật dài <b>${d} m</b>, rộng <b>${w} m</b>. Người ta rào xung quanh vườn. Hàng rào dài bao nhiêu mét?`, (d + w) * 2, `Độ dài hàng rào = chu vi hình chữ nhật = (${d} + ${w}) × 2 = ${(d + w) * 2} (m).`, 'm'); }
+    if (t === 5) { const a = r(3, 15); return fill1(`Hình vuông có chu vi <b>${a * 4} cm</b>. Độ dài cạnh hình vuông là:`, a, `Cạnh = chu vi : 4 = ${a * 4} : 4 = ${a} (cm).`, 'cm'); }
     if (t === 0) { const d = r(5, 20), w = r(2, d - 1); return fill1(`Hình chữ nhật có chiều dài <b>${d} cm</b>, chiều rộng <b>${w} cm</b>. Chu vi hình chữ nhật là:`, (d + w) * 2, `Chu vi = (dài + rộng) × 2 = (${d} + ${w}) × 2 = ${(d + w) * 2} (cm).`, 'cm'); }
     if (t === 1) { const a = r(3, 25); return mc(`Hình vuông có cạnh <b>${a} cm</b>. Chu vi hình vuông là:`, a * 4, [a * a, a * 2, a + 4].filter((x) => x !== a * 4), `Chu vi hình vuông = cạnh × 4 = ${a} × 4 = ${a * 4} (cm).`, 'cm'); }
     const a = r(3, 12), b = r(3, 12), c = r(3, 12); return fill1(`Hình tam giác có ba cạnh dài ${a} cm, ${b} cm, ${c} cm. Chu vi hình tam giác là:`, a + b + c, `Chu vi = tổng độ dài các cạnh: ${a} + ${b} + ${c} = ${a + b + c} (cm).`, 'cm');

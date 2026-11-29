@@ -63,7 +63,8 @@
   const seenAdd = (S, qs) => { try { const old = JSON.parse(localStorage.getItem(seenKey(S)) || '[]'); const all = old.concat(qs.map((q) => keyOf(Object.assign({}, q, { q: String(q.q).replace(/^<span class="nctag">[^<]*<\/span> /, '') })))); localStorage.setItem(seenKey(S), JSON.stringify(all.slice(-800))); } catch (e) { /* bộ nhớ trình duyệt không khả dụng */ } };
   const isNC = (k) => /^nc[12]_/.test(k);
   const ncGens = (S, hk) => Object.keys(S.gens).filter((k) => isNC(k) && (!hk || k[2] === String(hk)));
-  function build(S, gens, n, hk, adv, notag) {
+  /* scope: luyện tập theo bài/chủ đề → chỉ lấy câu trong chủ đề đó (thiếu thì đề ngắn hơn, không lấy bài khác) */
+  function build(S, gens, n, hk, adv, notag, scope) {
     const out = [], seen = new Set(), recent = seenGet(S), used = {};
     gens = gens.filter((k) => !isNC(k));
     const nAdv = Math.min(adv || 0, ncGens(S, hk).length ? n : 0), nBase = n - nAdv;
@@ -81,12 +82,13 @@
       }
     };
     take(gens, cap, nBase * 12, nBase);
-    if (out.length < nBase) { // bổ sung dạng ôn tập cùng học kì, rồi cả năm
+    if (out.length < nBase) take(gens, nBase, nBase * 20, nBase); // ưu tiên đúng nội dung bài: cho lặp dạng (số liệu khác) trước khi lấy bài khác
+    if (scope && out.length < nBase) take(scope.filter((k) => !gens.includes(k) && !isNC(k)), nBase, nBase * 20, nBase);
+    if (!scope && out.length < nBase) { // ngân hàng của bài quá ít: mới bổ sung dạng ôn tập cùng học kì, rồi cả năm
       const same = [...new Set(S.topics.filter((t) => !hk || t.hk === hk).flatMap((t) => t.gens))].filter((k) => !gens.includes(k) && !isNC(k));
       take(same, cap, nBase * 12, nBase);
     }
-    if (out.length < nBase) take(Object.keys(S.gens).filter((k) => !isNC(k)), nBase, nBase * 20, nBase);
-    if (out.length < nBase) take(gens, nBase, nBase * 20, nBase); // ngân hàng quá ít: cho phép lặp dạng
+    if (!scope && out.length < nBase) take(Object.keys(S.gens).filter((k) => !isNC(k)), nBase, nBase * 20, nBase);
     const base = shuffle(out.splice(0));
     if (nAdv) { const L1 = ncGens(S, hk), L0 = ncGens(S, 0); take(L1, Math.max(1, Math.ceil(nAdv / Math.max(1, L1.length))), nAdv * 20, nAdv, true); if (out.length < nAdv) take(L0, Math.max(1, Math.ceil(nAdv / L0.length)) + 1, nAdv * 30, nAdv, true); }
     const res = base.concat(out); // câu nâng cao đặt cuối đề (theo ma trận: dễ → khó)
@@ -110,7 +112,7 @@
       go: [['#/ngoai-ngu', 'Xem lộ trình 5 cấp']] },
     { ic: '🤖', ten: 'AI Edu', tag: 'Học AI', mo: 'Học cách dùng trí tuệ nhân tạo an toàn, hiệu quả cho học tập và cuộc sống: 4 cấp Tiểu học, THCS, THPT, Người đi làm và khoá Học Claude từ cơ bản đến nâng cao – 76 buổi, miễn phí.', meta: ['An toàn', 'Miễn phí'], go: [['ai/', 'Mở AI Edu']] }
   ];
-  PLT.APP = { syncLop: () => syncLop(), langLoad: () => langLoad(), modePath: (m, l) => modePath(m, l), curLop: () => curLop(), hasLop: () => hasLop(), settings: () => settings() };
+  PLT.APP = { build: (S, g, n, hk, sc) => build(S, g, n, hk, 0, false, sc), syncLop: () => syncLop(), langLoad: () => langLoad(), modePath: (m, l) => modePath(m, l), curLop: () => curLop(), hasLop: () => hasLop(), settings: () => settings() };
   function home(full) {
     if (!full && PLT.DASH && PLT.data.plan && PLT.data.plan.items) return PLT.DASH.home($('#app'));
     const name = PLT.data.settings.name, has = hasLop(), l = curLop();
@@ -162,7 +164,8 @@
   function runPractice(box, S, gens, n, title, tid) {
     box.onclick = null;
     box.innerHTML = `<div class="card"><h3>${title}</h3><div id="pbox"></div></div>`;
-    PLT.Q.practice($('#pbox', box), build(S, gens, n, tid ? (S.topics.find((x) => x.id === tid) || {}).hk : 0), { onDone: (ok, tot) => tid && saveProg(S, tid, ok, tot), again: () => runPractice(box, S, gens, n, title, tid) });
+    const T = tid ? S.topics.find((x) => x.id === tid) : null;
+    PLT.Q.practice($('#pbox', box), build(S, gens, n, T ? T.hk : 0, 0, false, T ? T.gens : null), { onDone: (ok, tot) => tid && saveProg(S, tid, ok, tot), again: () => runPractice(box, S, gens, n, title, tid) });
   }
 
   /* ---------------- Ôn tập nhanh ---------------- */
