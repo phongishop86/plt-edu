@@ -189,14 +189,61 @@
     const sid = S.id; tab = tab || 'tuan';
     const best = (id) => { const r = PLT.data.tests.filter((x) => x.id === id); return r.length ? `<span class="pill">Cao nhất ${String(Math.max(...r.map((x) => x.diem))).replace('.', ',')}đ</span>` : ''; };
     let list = '';
+    const DC = (S.decuong || []).find((d) => d.id === tab);
+    if (DC) list = decuongHTML(S, DC, best);
     if (tab === 'tuan') list = S.weeks.map((w) => `<a class="tcard" href="#/thi/${sid}/w${w.tuan}"><b>Tuần ${w.tuan}</b><span class="muted small">${range(w.bai)}</span><span class="small">${w.bai.map((b) => b.ten).join(' · ')}</span><span class="meta">${S.lop <= 2 ? '10 câu · 15 phút' : '15 câu · 20 phút'} ${best(sid + ':w' + w.tuan)}</span></a>`).join('');
     if (tab === 'thang') list = S.months.map((m) => `<a class="tcard" href="#/thi/${sid}/m${m.thang}"><b>Tháng ${m.thang}</b><span class="muted small">Tuần ${m.tuan[0]}–${m.tuan[1]} · ${range(m.bai)}</span><span class="meta">${S.lop <= 2 ? '15 câu + 1 tự luận · 30 phút' : '20 câu + 1 tự luận · 35 phút'} ${best(sid + ':m' + m.thang)}</span></a>`).join('');
     if (tab === 'ky') list = S.terms.map((t) => `<a class="tcard" href="#/thi/${sid}/${t.id}"><b>${t.ten}</b><span class="muted small">${range(t.bai)}</span><span class="meta">${S.lop >= 6 ? '20 câu + 2 tự luận · 60 phút' : S.lop <= 2 ? '15 câu + 2 tự luận · 40 phút' : '20 câu + 2 tự luận · 45 phút'} ${best(sid + ':' + t.id)}</span></a>`).join('');
     app.innerHTML = crumb(S, `Kiểm tra · ${S.mon} ${S.lop}`) + `<h1>📝 Kiểm tra · ${S.mon} ${S.lop}</h1><p class="muted">Mỗi lần làm là một đề mới. Phân phối bài theo tuần/tháng là tham khảo, thầy cô/phụ huynh có thể điều chỉnh.</p>
-      <div class="tabs"><a href="#/kiem-tra/${sid}/tuan" class="${tab === 'tuan' ? 'on' : ''}">Theo tuần</a><a href="#/kiem-tra/${sid}/thang" class="${tab === 'thang' ? 'on' : ''}">Theo tháng</a><a href="#/kiem-tra/${sid}/ky" class="${tab === 'ky' ? 'on' : ''}">Giữa kỳ – Cuối kỳ</a>${ncGens(S).length ? `<a href="#/nang-cao/${sid}">⭐ Đề nâng cao*</a>` : ''}</div><div class="tgrid">${list}</div>`;
+      <div class="tabs"><a href="#/kiem-tra/${sid}/tuan" class="${tab === 'tuan' ? 'on' : ''}">Theo tuần</a><a href="#/kiem-tra/${sid}/thang" class="${tab === 'thang' ? 'on' : ''}">Theo tháng</a><a href="#/kiem-tra/${sid}/ky" class="${tab === 'ky' ? 'on' : ''}">Giữa kỳ – Cuối kỳ</a>${(S.decuong || []).map((d) => `<a href="#/kiem-tra/${sid}/${d.id}" class="${tab === d.id ? 'on' : ''}">📋 Đề cương HK${d.hk === 1 ? 'I' : 'II'}</a>`).join('')}${ncGens(S).length ? `<a href="#/nang-cao/${sid}">⭐ Đề nâng cao*</a>` : ''}</div>${DC ? list : `<div class="tgrid">${list}</div>`}`;
+    if (DC) decuongWire();
+  }
+  /* ---------- Đề cương ôn tập (theo đề cương nhà trường): luyện từng ý, từng mục, đề tổng hợp ---------- */
+  function decuongHTML(S, D, best) {
+    const sid = S.id, base = `#/thi/${sid}/${D.id}`, f = D.full || { n: 20, es: 2, min: 45 };
+    const muc = D.muc.map((m, i) => {
+      let body = '';
+      if (m.items) body += `<ul class="dclist">${m.items.map((it, j) => `<li><span>${it[0]}</span><a class="btn small" href="${base}-m${i}-${j}">Luyện 8 câu</a> ${best(sid + ':' + D.id + '-m' + i + '-' + j)}</li>`).join('')}</ul>`;
+      if (m.tlv) body += `<ul class="dclist">${m.tlv.map((t, k) => `<li><span><b>Đề ${k + 1}:</b> ${t.replace(/^Viết /, 'viết ')}</span><a class="btn small" href="${base}-e${k}">Viết bài</a> ${best(sid + ':' + D.id + '-e' + k)}</li>`).join('')}</ul>`;
+      if (m.doc) {
+        const reads = S.bai.filter((b) => b.hk === D.hk && !/^Ôn tập/.test(b.ten));
+        body += `<div class="dcread">${reads.map((b) => `<span class="pill">${b.ten}</span>`).join(' ')}</div>
+          <div class="row wrap dctimer"><button class="btn small" data-dct>⏱️ Bấm giờ đọc 1 phút</button><b data-dcclock>01:00</b>
+          <label>Số tiếng đọc được <input class="sel" type="number" min="0" style="width:90px" data-dcn></label><span data-dcres class="muted small">Đạt yêu cầu khi từ 70 tiếng/phút.</span></div>`;
+      }
+      const all = m.items ? `<a class="btn" href="${base}-m${i}">🎯 Luyện cả mục (10 câu)</a> ${best(sid + ':' + D.id + '-m' + i)}` : '';
+      return `<div class="card dcmuc"><h3>${m.ten}</h3>${m.note ? `<p class="small">${m.note}</p>` : ''}${body}${all ? `<div class="row wrap">${all}</div>` : ''}</div>`;
+    }).join('');
+    return `<div class="card dchead"><h2>📋 ${D.ten}</h2><p class="muted">Bám đúng đề cương của trường. Bé luyện từng ý (8 câu), từng mục (10 câu), rồi làm đề tổng hợp. Mỗi lần làm là một đề mới.</p>
+      <a class="btn" href="${base}">📝 Làm đề tổng hợp theo đề cương · ${f.n} câu${f.es ? ' + ' + f.es + ' tự luận' : ''} · ${f.min} phút</a> ${best(sid + ':' + D.id)}</div>${muc}`;
+  }
+  function decuongWire() {
+    const bt = app.querySelector('[data-dct]'); if (!bt) return;
+    const ck = app.querySelector('[data-dcclock]'), inp = app.querySelector('[data-dcn]'), res = app.querySelector('[data-dcres]'); let tm = null;
+    bt.onclick = () => { clearInterval(tm); let t = 60; ck.textContent = '01:00'; bt.textContent = '⏹️ Dừng'; tm = setInterval(() => { t--; ck.textContent = '00:' + String(t).padStart(2, '0'); if (t <= 0 || !document.body.contains(bt)) { clearInterval(tm); bt.textContent = '⏱️ Bấm giờ lại'; ck.textContent = 'Hết giờ!'; } }, 1000); bt.onclick = () => { clearInterval(tm); bt.textContent = '⏱️ Bấm giờ lại'; decuongWire(); }; };
+    inp.oninput = () => { const v = +inp.value; res.className = 'small'; res.innerHTML = !inp.value ? 'Đạt yêu cầu khi từ 70 tiếng/phút.' : v >= 70 ? `✅ <b>Đạt</b> – ${v} tiếng/phút. Giỏi lắm!` : `🔁 ${v} tiếng/phút – cần luyện thêm ${70 - v} tiếng nữa.`; };
+  }
+  function takeDecuong(S, D, m) {
+    const sid = S.id, code = m[0]; let title, qs, min;
+    const f = D.full || { n: 20, es: 2, min: 45 }, pool = D.essays || (S.essays && (S.essays[D.hk] || S.essays[1])) || [];
+    if (m[5] != null) { const k = +m[5]; if (!D.essays || !D.essays[k]) return testList(S, D.id); title = `Tập làm văn – Đề ${k + 1}`; qs = [D.essays[k]()]; min = 20;
+    } else if (m[3] != null) {
+      const M = D.muc[+m[3]]; if (!M || !M.items) return testList(S, D.id);
+      const it = m[4] != null ? M.items[+m[4]] : null; if (m[4] != null && !it) return testList(S, D.id);
+      const gens = it ? it[1] : [...new Set(M.items.flatMap((x) => x[1]))];
+      title = it ? `Ôn: ${it[0]}` : `Ôn: ${M.ten}`; qs = build(S, gens, it ? 8 : 10, D.hk, 0, false, gens); min = it ? 10 : 15;
+    } else {
+      const gens = [...new Set(D.muc.flatMap((x) => (x.items || []).flatMap((y) => y[1])))];
+      title = `Đề tổng hợp – ${D.ten.replace(/^Đề cương ôn tập /, '')}`; min = f.min;
+      qs = build(S, gens, f.n, D.hk, advCount(S, 't'), false, gens).concat(shuffle(pool).slice(0, f.es).map((g) => g()));
+    }
+    app.innerHTML = crumb(S, `<a href="#/kiem-tra/${sid}/${D.id}">Đề cương HK${D.hk === 1 ? 'I' : 'II'}</a> › ${title}`) + `<h1>${title} <small class="muted">· ${S.mon} ${S.lop}</small></h1><div id="ebox"></div>`;
+    active = PLT.Q.exam($('#ebox'), { id: sid + ':' + code, subject: S.id, title: `${title} – ${S.mon} ${S.lop}`, questions: qs, minutes: min, again: () => takeTest(S, code), back: () => (location.hash = `#/kiem-tra/${sid}/${D.id}`) });
   }
   function takeTest(S, code) {
     const sid = S.id; let cfg; const big = S.lop >= 6;
+    const dcm = /^(dc\d+)(?:-m(\d+)(?:-(\d+))?|-e(\d+))?$/.exec(code || '');
+    if (dcm) { const D = (S.decuong || []).find((d) => d.id === dcm[1]); if (!D) return testList(S); return takeDecuong(S, D, [code, dcm[1], null, dcm[2], dcm[3], dcm[4]]); }
     if (/^nc\d+$/.test(code)) { const k = +code.slice(2), hk = k <= 3 ? 1 : k <= 6 ? 2 : 0; cfg = { title: `Đề nâng cao* số ${k}`, gens: [], n: S.lop <= 2 ? 10 : 15, min: S.lop <= 2 ? 30 : S.lop <= 5 ? 45 : 60, essays: 0, hk, nc: true };
     } else if (code[0] === 'w') { const w = S.weeks.find((x) => x.tuan === +code.slice(1)); if (!w) return testList(S); cfg = { title: `Kiểm tra tuần ${w.tuan}`, gens: [...new Set(w.bai.flatMap((b) => b.gens))], n: S.lop <= 2 ? 10 : 15, min: S.lop <= 2 ? 15 : 20, essays: 0, hk: w.bai[0].hk };
     } else if (code[0] === 'm') { const m = S.months.find((x) => x.thang === +code.slice(1)); if (!m) return testList(S); cfg = { title: `Kiểm tra tháng ${m.thang}`, gens: [...new Set(m.bai.flatMap((b) => b.gens))], n: S.lop <= 2 ? 15 : 20, min: S.lop <= 2 ? 30 : 35, essays: 1, hk: m.bai[m.bai.length - 1].hk };

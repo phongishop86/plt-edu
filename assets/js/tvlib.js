@@ -104,6 +104,6 @@
       return { id, hk: t.hk, ten: t.ten, nhan: 'Chủ điểm ' + id, widgets: t.widgets || [], lt: t.lt, review: t.review, bai };
     });
     const gens = Object.assign({}, def.gens, def.nc && PLT.KB ? PLT.KB.ncGens(def.nc) : {});
-    return PLT.buildCourse({ id: def.id, lop: def.lop, mon: 'Tiếng Việt', icon: '📖', topics, gens, essays: def.essays });
+    return PLT.buildCourse({ id: def.id, lop: def.lop, mon: 'Tiếng Việt', icon: '📖', topics, gens, essays: def.essays, decuong: def.decuong });
   };
 })();

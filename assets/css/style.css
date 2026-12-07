@@ -390,3 +390,8 @@ main{padding:12px 16px 50px}
 /* Giao diện gọn hơn nữa: cỡ chữ gốc 15px (mọi kích thước theo rem nhỏ lại ~6%) */
 html{font-size:15px}body{font-size:14.5px}
 button,input,select,textarea{font-family:inherit}
+/* Đề cương ôn tập */
+.dchead{margin-top:12px}.dchead h2{margin:0 0 6px}.dcmuc{margin-top:12px}.dcmuc h3{margin:0 0 8px}
+.dclist{list-style:none;padding:0;margin:0 0 10px}.dclist li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}.dclist li span:first-child{flex:1;min-width:200px}
+.dcread{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.dctimer{gap:10px;align-items:center}.dctimer b{font-size:1.4rem;font-family:'Courier New',monospace}
+.dcread .pill{background:#eef3ff;color:var(--ink);margin:0}

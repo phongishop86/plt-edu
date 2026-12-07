@@ -279,5 +279,11 @@
       bai: [[76, 'Ôn tập các số trong phạm vi 10 000, 100 000', ['so10000', 'so100000', 'sosanh100000', 'lamtron100000']], [77, 'Ôn tập phép cộng, phép trừ trong phạm vi 100 000', ['cong100000', 'tru100000']], [78, 'Ôn tập phép nhân, phép chia trong phạm vi 100 000', ['nhan5x1', 'chia5x1', 'bieuthuc']], [79, 'Ôn tập hình học và đo lường', ['chuvi', 'dientich', 'dongho', 'tien']], [80, 'Ôn tập bảng số liệu, khả năng xảy ra của một sự kiện', ['bangsolieu', 'khanang']], [81, 'Ôn tập chung', 'HK2']] }
   ];
 
-  PLT.buildCourse({ id: 'toan-3', lop: 3, topics: T, gens: G, essays: ESSAY });
+  /* Đề cương ôn tập HKI (theo đề cương nhà trường) – mỗi mục gắn với các dạng câu hỏi đã có */
+  const DECUONG = [{ id: 'dc1', hk: 1, ten: 'Đề cương ôn tập Toán – Học kì I', full: { n: 20, es: 2, min: 45 }, muc: [
+    { ten: '1. Số và phép tính', items: [['Phép cộng, phép trừ, phép nhân, phép chia trong phạm vi 1 000', ['cong1000', 'bang2_5', 'bang6_9', 'chiadu']], ['Nhân số có hai (ba) chữ số cho số có một chữ số', ['nhan2x1', 'nhan3x1']], ['Chia số có hai (ba) chữ số cho số có một chữ số', ['chia2x1', 'chia3x1']], ['Tìm thành phần trong phép tính cộng, trừ, nhân, chia', ['timtp', 'timtpNC']], ['Một phần mấy', ['motphan']], ['Biểu thức số, tính giá trị của biểu thức', ['bieuthuc']]] },
+    { ten: '2. Đo lường', items: [['Mi-li-mét', ['mm']], ['Gam', ['gam']], ['Mi-li-lít', ['ml']], ['Nhiệt độ', ['nhietdo']]] },
+    { ten: '3. Hình học', items: [['Điểm ở giữa, trung điểm của đoạn thẳng', ['trungdiem']], ['Hình tròn. Tâm, bán kính, đường kính', ['hinhtron']], ['Góc, góc vuông, góc không vuông', ['goc']], ['Hình tam giác, tứ giác', ['hinhphang']], ['Khối lập phương, khối hộp chữ nhật', ['khoi']]] },
+    { ten: '4. Bài toán có lời văn', items: [['Gấp một số lên một số lần', ['gap']], ['Giảm một số đi một số lần', ['giam']], ['Bài toán giải bằng hai bước tính', ['haibuoc']]] }] }];
+  PLT.buildCourse({ id: 'toan-3', lop: 3, topics: T, gens: G, essays: ESSAY, decuong: DECUONG });
 })();
