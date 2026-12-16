@@ -91,6 +91,7 @@
         ${grp('sgk', '📚', '#E3ECFF', 'Giáo trình SGK', ['lop', 'hoc'].includes(r), `<div class="sc-lop">${Array.from({ length: 12 }, (_, i) => `<a class="${(lopNow || (r === 'hoc' && l)) === i + 1 ? 'on' : ''}${has && l === i + 1 ? ' my' : ''}" href="#/lop/${i + 1}" title="Lớp ${i + 1}">${i + 1}</a>`).join('')}</div>`, false)}
         ${grp('lt', '🎯', '#FFE4E4', 'Luyện tập', practice.includes(r), sub(PLT.APP.modePath('on-tap', l), '🎯 Ôn tập', r === 'on-tap') + sub(PLT.APP.modePath('kiem-tra', l), '📝 Kiểm tra', r === 'kiem-tra') + sub(PLT.APP.modePath('nang-cao', l), '⭐ Nâng cao*', r === 'nang-cao') + sub('#/chuyen-cap', '🎓 Chuyển cấp', r === 'chuyen-cap'), false)}
         ${grp('nn', '🌏', '#DDE8FB', 'Ngoại ngữ', ['ngoai-ngu', 'tieng-anh', 'tieng-trung', 'tieng-han'].includes(r) && r !== 'thanh-tich', ORDER.map((k) => sub(cHref(k, p && p.lv && p.lv[k] ? p.lv[k] : 1), `${L[k].icon} ${L[k].ten}${p && p.lv && p.lv[k] ? ` <em>${L[k].lv[p.lv[k] - 1]}</em>` : ''}`, r === L[k].key)).join('') + sub('#/ngoai-ngu', '🗂️ Tất cả cấp độ', r === 'ngoai-ngu'), false)}
+        ${it('#/tri-nao', '🧠', '#F3E8FF', 'Trí não', r === 'tri-nao')}
         ${grp('ai', '🤖', '#E7F6E9', 'AI Edu', false, AI.map(([f, t]) => sub(`ai/${f}/`, t, false)).join('') + sub('ai/', '🏠 Trang AI Edu', false), false)}
         ${grp('me', '🏆', '#FFF3C4', 'Của bạn', ['tien-do', 'thanh-tich', 'xep-hang'].includes(r), sub('#/tien-do', '📈 Tiến độ', r === 'tien-do') + sub('#/ngoai-ngu/thanh-tich', '🏆 Thành tích', r === 'thanh-tich') + sub('#/xep-hang', '🏅 Xếp hạng tháng', r === 'xep-hang'), false)}${window.PLT_ACC && PLT_ACC.isAdmin && PLT_ACC.isAdmin() ? it('#/quan-tri', '📊', '#FFE4E4', 'Quản trị', r === 'quan-tri') : ''}</nav>
       `;
@@ -126,7 +127,7 @@
     const main = langsOf()[0];
     const tiles = [tile(has ? '#/lop/' + l : '#/hoc', '📚', '149 MÔN', has ? 'Lớp ' + l : 'Học theo lớp', 'Bài học SGK lớp 1–12', '#E3ECFF'), tile(PLT.APP.modePath('on-tap', l), '🎯', 'KHÔNG GIỚI HẠN', 'Ôn tập', 'Câu hỏi ngẫu nhiên', '#FFE4E4'), tile(PLT.APP.modePath('kiem-tra', l), '📝', 'ĐỀ CÓ GIỜ', 'Kiểm tra', 'Tuần, tháng, học kỳ', '#FFF0C9')]
       .concat(ORDER.map((k) => tile(cHref(k, myLv(k)), L[k].icon, `CẤP ${myLv(k)} · ${L[k].lv[myLv(k) - 1]}`, L[k].ten, '30 ngày mỗi cấp, có hội thoại', L[k].bg)))
-      .concat([tile('ai/', '🤖', '76 BUỔI', 'AI Edu', 'Dùng AI an toàn, học Claude', '#E7F6E9'), tile('#/lo-trinh-hoc', '🧭', 'THEO TRÌNH ĐỘ', 'Lộ trình', 'Kế hoạch riêng của bạn', '#D9F0EA')]).join('');
+      .concat([tile('ai/', '🤖', '76 BUỔI', 'AI Edu', 'Dùng AI an toàn, học Claude', '#E7F6E9'), tile('#/tri-nao', '🧠', 'MINI GAME', 'Trí não', 'Lật thẻ, nhớ dãy số và màu', '#F3E8FF'), tile('#/lo-trinh-hoc', '🧭', 'THEO TRÌNH ĐỘ', 'Lộ trình', 'Kế hoạch riêng của bạn', '#D9F0EA')]).join('');
     app.innerHTML = `<div class="dsh">
       <section class="dh"><div class="dh-t"><h1>Chào ${esc(nm || 'bạn')}, học tiếp nhé.</h1>
         <div class="dh-row"><span class="dh-date"><small>Tháng ${dt.getMonth() + 1}</small><b>${dt.getDate()}</b> ${['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][dt.getDay()]}</span>
