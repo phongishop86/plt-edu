@@ -95,6 +95,22 @@
     seenAdd(S, res);
     return res;
   }
+  /* Chèn k câu "2 phép tính" (môn có S.mix2) vào bộ câu, thay câu cơ bản; giữ câu nâng cao, tự luận ở cuối */
+  const maxSo = (list) => Math.max(1, ...list.map((b) => b.so || 0));
+  function lvOf(S, gens, T) {
+    const B = S.bai.find((b) => b.gens === gens); if (B) return B.so || maxSo(S.bai.filter((x) => x.topic === B.topic));
+    if (T) return maxSo(S.bai.filter((x) => x.topic === T.id));
+    const h1 = S.bai.filter((b) => b.hk === 1), g1 = new Set(h1.flatMap((b) => b.gens));
+    return gens.every((g) => g1.has(g)) ? maxSo(h1) : maxSo(S.bai);
+  }
+  const isCalc = (S, gens) => !!S.mix2 && gens.some((g) => S.mix2.calc.includes(g));
+  function mix2(S, qs, k, lv) {
+    if (!S.mix2 || !k) return qs;
+    const base = qs.filter((q) => q.lv !== 'nc' && q.type !== 'essay'), rest = qs.filter((q) => !base.includes(q));
+    k = Math.min(k, Math.max(0, base.length - 2)); const seen = new Set();
+    shuffle(base.map((_, i) => i)).slice(0, k).forEach((i) => { let q, t = 0; do { q = S.mix2.gen(lv); t++; } while (seen.has(q.q) && t < 6); seen.add(q.q); base[i] = q; });
+    return base.concat(rest);
+  }
   const advCount = (S, kind) => { const l = S.lop; if (kind === 'w') return l <= 2 ? 0 : 1; if (kind === 'm') return l <= 5 ? 1 : 2; return l <= 2 ? 1 : l <= 5 ? 2 : l <= 9 ? 3 : 4; };
   const stars = (p) => (p == null ? '<span class="muted">chưa làm</span>' : p >= 80 ? '⭐⭐⭐' : p >= 50 ? '⭐⭐' : '⭐');
   const progKey = (S, t) => S.id + ':' + t;
@@ -165,7 +181,8 @@
     box.onclick = null;
     box.innerHTML = `<div class="card"><h3>${title}</h3><div id="pbox"></div></div>`;
     const T = tid ? S.topics.find((x) => x.id === tid) : null;
-    PLT.Q.practice($('#pbox', box), build(S, gens, n, T ? T.hk : 0, 0, false, T ? T.gens : null), { onDone: (ok, tot) => tid && saveProg(S, tid, ok, tot), again: () => runPractice(box, S, gens, n, title, tid) });
+    const calc = isCalc(S, gens), qs0 = build(S, gens, n, T ? T.hk : 0, 0, false, T ? T.gens : null);
+    PLT.Q.practice($('#pbox', box), mix2(S, qs0, calc ? Math.max(1, Math.round(n / 7)) : n >= 12 ? 1 : 0, lvOf(S, gens, T)), { onDone: (ok, tot) => tid && saveProg(S, tid, ok, tot), again: () => runPractice(box, S, gens, n, title, tid) });
   }
 
   /* ---------------- Ôn tập nhanh ---------------- */
@@ -231,11 +248,11 @@
       const M = D.muc[+m[3]]; if (!M || !M.items) return testList(S, D.id);
       const it = m[4] != null ? M.items[+m[4]] : null; if (m[4] != null && !it) return testList(S, D.id);
       const gens = it ? it[1] : [...new Set(M.items.flatMap((x) => x[1]))];
-      title = it ? `Ôn: ${it[0]}` : `Ôn: ${M.ten}`; qs = build(S, gens, it ? 8 : 10, D.hk, 0, false, gens); min = it ? 10 : 15;
+      title = it ? `Ôn: ${it[0]}` : `Ôn: ${M.ten}`; qs = mix2(S, build(S, gens, it ? 8 : 10, D.hk, 0, false, gens), isCalc(S, gens) ? (it ? 1 : 2) : it ? 0 : 1, lvOf(S, gens, null)); min = it ? 10 : 15;
     } else {
       const gens = [...new Set(D.muc.flatMap((x) => (x.items || []).flatMap((y) => y[1])))];
       title = `Đề tổng hợp – ${D.ten.replace(/^Đề cương ôn tập /, '')}`; min = f.min;
-      qs = build(S, gens, f.n, D.hk, advCount(S, 't'), false, gens).concat(shuffle(pool).slice(0, f.es).map((g) => g()));
+      qs = mix2(S, build(S, gens, f.n, D.hk, advCount(S, 't'), false, gens), 3, lvOf(S, gens, null)).concat(shuffle(pool).slice(0, f.es).map((g) => g()));
     }
     app.innerHTML = crumb(S, `<a href="#/kiem-tra/${sid}/${D.id}">Đề cương HK${D.hk === 1 ? 'I' : 'II'}</a> › ${title}`) + `<h1>${title} <small class="muted">· ${S.mon} ${S.lop}</small></h1><div id="ebox"></div>`;
     active = PLT.Q.exam($('#ebox'), { id: sid + ':' + code, subject: S.id, title: `${title} – ${S.mon} ${S.lop}`, questions: qs, minutes: min, again: () => takeTest(S, code), back: () => (location.hash = `#/kiem-tra/${sid}/${D.id}`) });
@@ -245,12 +262,12 @@
     const dcm = /^(dc\d+)(?:-m(\d+)(?:-(\d+))?|-e(\d+))?$/.exec(code || '');
     if (dcm) { const D = (S.decuong || []).find((d) => d.id === dcm[1]); if (!D) return testList(S); return takeDecuong(S, D, [code, dcm[1], null, dcm[2], dcm[3], dcm[4]]); }
     if (/^nc\d+$/.test(code)) { const k = +code.slice(2), hk = k <= 3 ? 1 : k <= 6 ? 2 : 0; cfg = { title: `Đề nâng cao* số ${k}`, gens: [], n: S.lop <= 2 ? 10 : 15, min: S.lop <= 2 ? 30 : S.lop <= 5 ? 45 : 60, essays: 0, hk, nc: true };
-    } else if (code[0] === 'w') { const w = S.weeks.find((x) => x.tuan === +code.slice(1)); if (!w) return testList(S); cfg = { title: `Kiểm tra tuần ${w.tuan}`, gens: [...new Set(w.bai.flatMap((b) => b.gens))], n: S.lop <= 2 ? 10 : 15, min: S.lop <= 2 ? 15 : 20, essays: 0, hk: w.bai[0].hk };
-    } else if (code[0] === 'm') { const m = S.months.find((x) => x.thang === +code.slice(1)); if (!m) return testList(S); cfg = { title: `Kiểm tra tháng ${m.thang}`, gens: [...new Set(m.bai.flatMap((b) => b.gens))], n: S.lop <= 2 ? 15 : 20, min: S.lop <= 2 ? 30 : 35, essays: 1, hk: m.bai[m.bai.length - 1].hk };
-    } else { const t = S.terms.find((x) => x.id === code); if (!t) return testList(S); cfg = { title: t.ten, gens: [...new Set(t.bai.flatMap((b) => b.gens))], n: S.lop <= 2 ? 15 : 20, min: big ? 60 : S.lop <= 2 ? 40 : 45, essays: 2, hk: t.essay }; }
+    } else if (code[0] === 'w') { const w = S.weeks.find((x) => x.tuan === +code.slice(1)); if (!w) return testList(S); cfg = { title: `Kiểm tra tuần ${w.tuan}`, lv: maxSo(w.bai), gens: [...new Set(w.bai.flatMap((b) => b.gens))], n: S.lop <= 2 ? 10 : 15, min: S.lop <= 2 ? 15 : 20, essays: 0, hk: w.bai[0].hk };
+    } else if (code[0] === 'm') { const m = S.months.find((x) => x.thang === +code.slice(1)); if (!m) return testList(S); cfg = { title: `Kiểm tra tháng ${m.thang}`, lv: maxSo(m.bai), gens: [...new Set(m.bai.flatMap((b) => b.gens))], n: S.lop <= 2 ? 15 : 20, min: S.lop <= 2 ? 30 : 35, essays: 1, hk: m.bai[m.bai.length - 1].hk };
+    } else { const t = S.terms.find((x) => x.id === code); if (!t) return testList(S); cfg = { title: t.ten, lv: maxSo(t.bai), gens: [...new Set(t.bai.flatMap((b) => b.gens))], n: S.lop <= 2 ? 15 : 20, min: big ? 60 : S.lop <= 2 ? 40 : 45, essays: 2, hk: t.essay }; }
     const pool = (S.essays && (S.essays[cfg.hk] || S.essays[1])) || [];
     const es = shuffle(pool).slice(0, cfg.essays).map((f) => f());
-    const qs = cfg.nc ? build(S, [], cfg.n, cfg.hk, cfg.n, true) : build(S, cfg.gens, cfg.n, code === 'ck2' ? 0 : cfg.hk, advCount(S, code[0] === 'w' ? 'w' : code[0] === 'm' ? 'm' : 't')).concat(es);
+    const qs = cfg.nc ? build(S, [], cfg.n, cfg.hk, cfg.n, true) : mix2(S, build(S, cfg.gens, cfg.n, code === 'ck2' ? 0 : cfg.hk, advCount(S, code[0] === 'w' ? 'w' : code[0] === 'm' ? 'm' : 't')), code[0] === 'w' ? 2 : 3, cfg.lv || 81).concat(es);
     const backTo = cfg.nc ? 'nang-cao' : 'kiem-tra';
     app.innerHTML = crumb(S, `<a href="#/${backTo}/${sid}">${cfg.nc ? 'Nâng cao*' : 'Kiểm tra'}</a> › ${cfg.title}`) + `<h1>${cfg.title} <small class="muted">· ${S.mon} ${S.lop}</small></h1><div id="ebox"></div>`;
     active = PLT.Q.exam($('#ebox'), { id: sid + ':' + code, subject: S.id, title: `${cfg.title} – ${S.mon} ${S.lop}`, questions: qs, minutes: cfg.min, again: () => takeTest(S, code), back: () => (location.hash = `#/${backTo}/${sid}`) });

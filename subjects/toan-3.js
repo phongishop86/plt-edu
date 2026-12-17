@@ -279,11 +279,40 @@
       bai: [[76, 'Ôn tập các số trong phạm vi 10 000, 100 000', ['so10000', 'so100000', 'sosanh100000', 'lamtron100000']], [77, 'Ôn tập phép cộng, phép trừ trong phạm vi 100 000', ['cong100000', 'tru100000']], [78, 'Ôn tập phép nhân, phép chia trong phạm vi 100 000', ['nhan5x1', 'chia5x1', 'bieuthuc']], [79, 'Ôn tập hình học và đo lường', ['chuvi', 'dientich', 'dongho', 'tien']], [80, 'Ôn tập bảng số liệu, khả năng xảy ra của một sự kiện', ['bangsolieu', 'khanang']], [81, 'Ôn tập chung', 'HK2']] }
   ];
 
+  /* ===== Câu "2 phép tính" chèn vào bài tập, đề kiểm tra để luyện phản xạ =====
+     lv = số bài SGK đã học tới (1–81): chỉ dùng phép tính, phạm vi số bé đã học. */
+  const mulPair = (lv) => {
+    const b = r(2, lv < 9 ? 5 : 9), tier = [[1, 10]];
+    if (lv >= 23) tier.push([11, Math.floor(100 / b)]);
+    if (lv >= 36) tier.push([100, Math.floor(1000 / b)]);
+    if (lv >= 56) tier.push([1000, Math.floor(10000 / b)]);
+    if (lv >= 70) tier.push([10000, Math.floor(100000 / b)]);
+    const t = Math.random() < 0.6 ? tier[tier.length - 1] : pick(tier); return [r(Math.max(2, t[0]), t[1]), b];
+  };
+  const tinh2 = (lv) => {
+    const M = lv < 45 ? 1000 : lv < 59 ? 10000 : 100000, c10 = (x) => Math.max(5, Math.floor(x));
+    const forms = ['cong'];
+    if (lv >= 4) forms.push('nhan', 'nhan', 'may');
+    if (lv >= 9) forms.push('chia');
+    if (lv >= 38) forms.push('uutien', 'uutien', 'ngoac');
+    const f = pick(forms); let q, ans, exp, wrong = [];
+    if (f === 'cong') { const a = r(Math.floor(M / 10), Math.floor(M / 2)), b = r(c10(M / 50), Math.floor(M / 3)), c = r(c10(M / 50), a + b - 1); ans = a + b - c; q = `${fmt(a)} + ${fmt(b)} − ${fmt(c)}`; exp = `Tính lần lượt từ trái sang phải: ${fmt(a)} + ${fmt(b)} = ${fmt(a + b)}; ${fmt(a + b)} − ${fmt(c)} = ${fmt(ans)}.`; wrong = [a + b + c, a - b + c > 0 ? a - b + c : ans + 10]; }
+    else if (f === 'nhan') { const [a, b] = mulPair(lv), p = a * b, cong = (Math.random() < 0.5 || p < 12) && M - p >= c10(p / 10) + 5; const c = cong ? r(c10(p / 10), Math.max(c10(p / 10) + 5, Math.min(M - p, p))) : r(1, p - 1); ans = cong ? p + c : p - c; q = `${fmt(a)} × ${b} ${cong ? '+' : '−'} ${fmt(c)}`; exp = `Nhân trước: ${fmt(a)} × ${b} = ${fmt(p)}; rồi ${fmt(p)} ${cong ? '+' : '−'} ${fmt(c)} = ${fmt(ans)}.`; wrong = [cong ? p - c : p + c, a + b + c]; }
+    else if (f === 'chia') { const [k, b] = mulPair(lv), A = k * b, cong = Math.random() < 0.5 || k < 6; const c = cong ? r(5, Math.max(10, Math.min(M - k, k * 2))) : r(1, k - 1); ans = cong ? k + c : k - c; q = `${fmt(A)} : ${b} ${cong ? '+' : '−'} ${fmt(c)}`; exp = `Chia trước: ${fmt(A)} : ${b} = ${fmt(k)}; rồi ${fmt(k)} ${cong ? '+' : '−'} ${fmt(c)} = ${fmt(ans)}.`; wrong = [cong ? k - c : k + c, A - c > 0 ? A - c : ans + 10]; }
+    else if (f === 'uutien') { const [b, c] = mulPair(Math.min(lv, 44)), p = b * c, t = r(0, 2); if (t === 2) { const k = b, B = b * c, a = r(k + 10, Math.min(M - 1, k + 900)); ans = a - k; q = `${fmt(a)} − ${fmt(B)} : ${c}`; exp = `Chia trước, trừ sau: ${fmt(B)} : ${c} = ${fmt(k)}; ${fmt(a)} − ${fmt(k)} = ${fmt(ans)}.`; wrong = [Math.floor((a - B) / c) > 0 && (a - B) % c === 0 ? (a - B) / c : ans + 1, ans - 10]; } else { const plus = t === 0 && M - p >= 20, a = plus ? r(10, Math.min(M - p, 900)) : r(p + 1, Math.min(M - 1, p + 900)); ans = plus ? a + p : a - p; q = `${fmt(a)} ${plus ? '+' : '−'} ${fmt(b)} × ${c}`; exp = `Nhân trước, ${plus ? 'cộng' : 'trừ'} sau: ${fmt(b)} × ${c} = ${fmt(p)}; ${fmt(a)} ${plus ? '+' : '−'} ${fmt(p)} = ${fmt(ans)}.`; wrong = [plus ? (a + b) * c : (a - b) * c, ans + c]; } }
+    else if (f === 'ngoac') { const c = r(2, lv < 59 ? 9 : 5), lim = Math.floor((lv < 59 ? 1000 : 10000) / c), a = r(5, Math.floor(lim / 2)), b = r(5, lim - a); ans = (a + b) * c; q = `(${fmt(a)} + ${fmt(b)}) × ${c}`; exp = `Tính trong ngoặc trước: ${fmt(a)} + ${fmt(b)} = ${fmt(a + b)}; rồi ${fmt(a + b)} × ${c} = ${fmt(ans)}.`; wrong = [a + b * c, ans + c]; }
+    else { const [x, k] = mulPair(lv), P = x * k, room = M - P, c = r(2, Math.max(4, Math.min(200, P * 2, room > 4 ? room : P - 1))), plus = (Math.random() < 0.6 && room >= c) || P <= c; ans = plus ? x * k + c : x * k - c; return fill1(`<span class="p2tag">⚡ 2 phép tính</span> Bắt đầu từ số <b>${fmt(x)}</b>: nhân với <b>${k}</b>, rồi ${plus ? 'cộng thêm' : 'bớt đi'} <b>${fmt(c)}</b>. Kết quả là bao nhiêu?`, ans, `${fmt(x)} × ${k} = ${fmt(x * k)}; ${fmt(x * k)} ${plus ? '+' : '−'} ${fmt(c)} = ${fmt(ans)}.`); }
+    const tag = '<span class="p2tag">⚡ 2 phép tính</span> ';
+    if (Math.random() < 0.55) return fill1(`${tag}Tính nhanh: <b>${q} = ?</b>`, ans, exp);
+    return mc(`${tag}Kết quả của <b>${q}</b> là:`, ans, wrong.filter((w) => w >= 0 && w !== ans), exp);
+  };
+  const MIX2 = { gen: tinh2, calc: ['cong1000', 'timtp', 'bang2_5', 'bang6_9', 'timtpNC', 'motphan', 'nhan2x1', 'gap', 'chiadu', 'chia2x1', 'giam', 'haibuoc', 'nhan3x1', 'chia3x1', 'bieuthuc', 'gapmaylan', 'cong10000', 'tru10000', 'nhan4x1', 'chia4x1', 'cong100000', 'tru100000', 'loiv3b', 'timx3b', 'nhan5x1', 'chia5x1', 'tien'] };
+
   /* Đề cương ôn tập HKI (theo đề cương nhà trường) – mỗi mục gắn với các dạng câu hỏi đã có */
   const DECUONG = [{ id: 'dc1', hk: 1, ten: 'Đề cương ôn tập Toán – Học kì I', full: { n: 20, es: 2, min: 45 }, muc: [
     { ten: '1. Số và phép tính', items: [['Phép cộng, phép trừ, phép nhân, phép chia trong phạm vi 1 000', ['cong1000', 'bang2_5', 'bang6_9', 'chiadu']], ['Nhân số có hai (ba) chữ số cho số có một chữ số', ['nhan2x1', 'nhan3x1']], ['Chia số có hai (ba) chữ số cho số có một chữ số', ['chia2x1', 'chia3x1']], ['Tìm thành phần trong phép tính cộng, trừ, nhân, chia', ['timtp', 'timtpNC']], ['Một phần mấy', ['motphan']], ['Biểu thức số, tính giá trị của biểu thức', ['bieuthuc']]] },
     { ten: '2. Đo lường', items: [['Mi-li-mét', ['mm']], ['Gam', ['gam']], ['Mi-li-lít', ['ml']], ['Nhiệt độ', ['nhietdo']]] },
     { ten: '3. Hình học', items: [['Điểm ở giữa, trung điểm của đoạn thẳng', ['trungdiem']], ['Hình tròn. Tâm, bán kính, đường kính', ['hinhtron']], ['Góc, góc vuông, góc không vuông', ['goc']], ['Hình tam giác, tứ giác', ['hinhphang']], ['Khối lập phương, khối hộp chữ nhật', ['khoi']]] },
     { ten: '4. Bài toán có lời văn', items: [['Gấp một số lên một số lần', ['gap']], ['Giảm một số đi một số lần', ['giam']], ['Bài toán giải bằng hai bước tính', ['haibuoc']]] }] }];
-  PLT.buildCourse({ id: 'toan-3', lop: 3, topics: T, gens: G, essays: ESSAY, decuong: DECUONG });
+  PLT.buildCourse({ id: 'toan-3', lop: 3, topics: T, gens: G, essays: ESSAY, decuong: DECUONG, mix2: MIX2 });
 })();

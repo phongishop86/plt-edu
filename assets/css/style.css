@@ -395,3 +395,4 @@ button,input,select,textarea{font-family:inherit}
 .dclist{list-style:none;padding:0;margin:0 0 10px}.dclist li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}.dclist li span:first-child{flex:1;min-width:200px}
 .dcread{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.dctimer{gap:10px;align-items:center}.dctimer b{font-size:1.4rem;font-family:'Courier New',monospace}
 .dcread .pill{background:#eef3ff;color:var(--ink);margin:0}
+.p2tag{display:inline-block;background:#e8f4ff;color:#0b5cad;border:1px solid #9cc9f5;border-radius:999px;padding:1px 8px;font-size:.78em;font-weight:800;margin-right:4px;vertical-align:middle}
