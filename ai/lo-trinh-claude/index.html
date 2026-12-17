@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lộ trình 12 tuần thành thạo Claude — AI Edu · PLT-Edu</title>
+<meta name="description" content="Lộ trình tự học Claude 12 tuần cho người đi làm: kiến thức cốt lõi, bài học từ nguồn chính thống, các bước thực hành, prompt mẫu, checklist, quiz, dự án cuối khóa và nộp bài để AI chấm.">
+<link rel="icon" type="image/png" href="../../assets/img/favicon-32.png"><link rel="apple-touch-icon" href="../../assets/img/logo-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/hoc.css?v=3">
+<script src="../assets/js/common.js?v=3"></script>
+<style>
+.dots{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin-top:12px}
+.dots a{aspect-ratio:1;border-radius:6px;border:1.5px solid rgba(255,255,255,.25);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--band-muted);text-decoration:none}
+.dots a.d{background:var(--band-accent);border-color:var(--band-accent);color:#1B2A4A}
+.dots a.c{border-color:var(--band-fg);color:var(--band-fg)}
+.sec{margin:28px 0 0}
+.sec>h3{display:flex;align-items:center;gap:10px}
+.lk{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.lk a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);text-decoration:none;font-weight:600}
+.lk a:hover{border-color:var(--accent)}
+.lk a span{display:block;font-size:13.5px;font-weight:400;color:var(--muted)}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;max-width:72ch}
+ol.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:800;display:grid;place-items:center;font-size:14px}
+.pm{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;overflow:hidden}
+.pm .h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:var(--bg);font-weight:700;font-size:15px}
+.pm pre{margin:0;padding:14px;white-space:pre-wrap;font:14px/1.55 var(--mono);overflow-x:auto}
+.mini{font:inherit;font-size:14px;font-weight:600;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:40px}
+.pjbox{padding:14px 16px;border-radius:12px;background:var(--teal-soft);color:var(--ink)}
+.pjbox b{color:var(--teal)}
+.cl{display:grid;gap:8px}
+.cl label{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);cursor:pointer;min-height:44px}
+.cl input{width:20px;height:20px;accent-color:var(--good);flex:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.chk div{padding:9px;border-radius:10px;border:1.5px solid var(--line);font-size:14px;text-align:center}
+.chk div.y{background:var(--good-soft);border-color:var(--good);color:var(--good);font-weight:700}
+.out pre{white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:10px;margin:8px 0 0;font:14px/1.55 var(--f)}
+.out ul{margin:8px 0;padding-left:20px}
+select,input.inp{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+label.lb{display:block;font-weight:600;margin:14px 0 6px}
+.keybox{margin-top:28px;padding:16px;border-radius:14px;background:var(--sun-soft);font-size:14.5px}
+.keybox .row{margin-top:8px}.keybox input{flex:1 1 220px}
+.small{font-size:13.5px}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.types button{text-align:left;font:inherit;padding:16px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.types button b{display:block;font-size:17px;margin-bottom:4px}
+.types button span{display:block;font-size:14px;color:var(--muted)}
+.types button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.ms{display:grid;gap:8px}
+.ms label{display:grid;grid-template-columns:20px 64px 1fr;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);cursor:pointer}
+.ms input{width:20px;height:20px;accent-color:var(--good)}
+.ms em{font-style:normal;font-weight:700;color:var(--accent);font-size:14px}
+.gauge{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 16px}
+.gauge i{display:block;height:100%;background:var(--good);width:0}
+@media (max-width:820px){.chk{grid-template-columns:repeat(2,minmax(0,1fr))}.types{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <a class="home" href="../"><img src="../../assets/img/logo-96.png" alt="" width="28" height="28">← AI Edu</a>
+      <div class="eyebrow" style="margin-top:10px">Miễn phí · 12 tuần · lý thuyết chính thống + thực hành + dự án thật</div>
+      <h1>Lộ trình 12 tuần thành thạo Claude</h1>
+      <p>Mỗi tuần: nắm kiến thức cốt lõi, học từ nguồn chính thống, làm theo từng bước với prompt mẫu, tick checklist, làm quiz rồi nộp bài để AI chấm. Hết 12 tuần bạn có một dự án chạy được.</p>
+    </div>
+    <div class="progress" aria-live="polite">
+      <div class="row" style="justify-content:space-between"><span>Tiến độ của bạn</span><span><b id="doneCount">0</b>/12 tuần · điểm TB <b id="avg">—</b></span></div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="dots" id="dots" aria-label="Chuyển nhanh tới tuần"></div>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Mục chính">
+  <div class="wrap">
+    <a href="#bai-hoc" data-view="bai-hoc">Bài học tuần</a>
+    <a href="#du-an" data-view="du-an">Dự án cuối khóa</a>
+    <a href="#cham-prompt" data-view="cham-prompt">Chấm prompt</a>
+    <a href="#nop-bai" data-view="nop-bai">Nộp bài</a>
+  </div>
+</nav>
+<main><div class="wrap">
+
+<section class="view" id="v-bai-hoc">
+  <div class="lessons">
+    <div class="toc" id="toc" aria-label="Danh sách tuần"></div>
+    <article class="lesson" id="lesson" aria-live="polite"></article>
+  </div>
+</section>
+
+<section class="view" id="v-du-an" hidden>
+  <div class="panel">
+    <span class="tag p1">Học qua dự án</span>
+    <h2>Dự án cuối khóa: làm xuyên suốt 12 tuần</h2>
+    <p class="muted" style="max-width:72ch">Chọn 1 loại dự án giải quyết một việc thật của bạn. Mỗi tuần có một mốc gắn với bài học, nên kiến thức nào học xong cũng được dùng ngay. Cuối khóa bạn có sản phẩm đã phát hành, có test, có hồ sơ bảo mật.</p>
+    <div class="types" id="types"></div>
+    <div class="gym" style="margin-top:22px">
+      <div>
+        <label class="lb" for="pjname">Tên dự án</label><input class="inp" id="pjname" placeholder="Ví dụ: Sổ theo dõi hồ sơ chờ duyệt">
+        <label class="lb" for="pjuser">Ai sẽ dùng</label><input class="inp" id="pjuser" placeholder="Ví dụ: 6 cán bộ trong phòng">
+        <label class="lb" for="pjprob">Vấn đề đang gặp (2–3 câu)</label><textarea id="pjprob" style="min-height:110px" placeholder="Ví dụ: Hồ sơ theo dõi bằng nhiều file Excel, hay sót hạn, mất 30 phút mỗi sáng tổng hợp…"></textarea>
+        <label class="lb" for="pjfeat">3 tính năng chính</label><textarea id="pjfeat" style="min-height:110px" placeholder="1. …&#10;2. …&#10;3. …"></textarea>
+        <div class="row" style="margin-top:12px"><button class="btn dark" type="button" id="pjgo">Tạo đề bài dự án</button></div>
+      </div>
+      <div class="out" id="pjout"><p class="muted">Điền 4 ô bên trái rồi bấm “Tạo đề bài dự án”. Bạn sẽ có một đề bài chuẩn để dán vào Project của dự án (tuần 2) và giao cho Claude.</p></div>
+    </div>
+    <h3 style="margin-top:28px">Mốc dự án theo tuần</h3>
+    <div class="gauge"><i id="msbar"></i></div>
+    <div class="ms" id="ms"></div>
+  </div>
+</section>
+
+<section class="view" id="v-cham-prompt" hidden>
+  <div class="gym">
+    <div class="panel">
+      <span class="tag p2">Phòng thực hành</span>
+      <h2>Chấm prompt theo mẫu 4 phần</h2>
+      <p class="muted">Viết một yêu cầu thật bạn định giao cho Claude. Trang kiểm tra đủ Mục tiêu – Bối cảnh – Ràng buộc – Xong khi nào chưa; có khóa AI thì AI chấm 1–5 và viết lại bản tốt hơn.</p>
+      <label for="ptext" class="muted">Yêu cầu của bạn</label>
+      <textarea id="ptext" spellcheck="false" placeholder="Ví dụ: Viết công thức Excel tách họ và tên…"></textarea>
+      <div class="chk" id="chk"><div data-k="mt">Mục tiêu</div><div data-k="bc">Bối cảnh</div><div data-k="rb">Ràng buộc</div><div data-k="xk">Xong khi nào</div></div>
+      <div class="row"><button class="btn dark" type="button" id="pgo">Chấm prompt</button><button class="chip" type="button" id="pex">Dùng ví dụ mẫu</button></div>
+      <div class="alert" id="privacy" hidden>Prompt có vẻ chứa thông tin nhạy cảm (số tài khoản, số giấy tờ, mật khẩu…). Hãy thay bằng dữ liệu giả trước khi gửi cho AI.</div>
+    </div>
+    <div class="panel out" id="pout" aria-live="polite"><p class="muted">Kết quả sẽ hiện ở đây.</p></div>
+  </div>
+</section>
+
+<section class="view" id="v-nop-bai" hidden>
+  <div class="gym">
+    <div class="panel">
+      <span class="tag p3">Nộp bài tuần</span>
+      <h2>Nộp bài để chấm</h2>
+      <p class="muted small">Thang điểm: tự làm bài thực hành 40% · hiểu thật (tự giải thích) 30% · quiz tuần 30%. Quy đổi: từ 90% → 5, 75–89% → 4, 60–74% → 3, 40–59% → 2, dưới 40% → 1. Để AI làm hộ toàn bộ mà không tự giải thích được thì tối đa 2 điểm.</p>
+      <label class="lb" for="swk">Tuần</label><select id="swk"></select>
+      <p class="muted small" id="sinfo"></p>
+      <label class="lb" for="sdid">Bạn đã làm gì, kết quả ra sao (mô tả, dán link)</label>
+      <textarea id="sdid" placeholder="Ví dụ: Tạo repo, commit 10 lần, đã thử quay lại bản cũ bằng…"></textarea>
+      <label class="lb" for="sexp">Tự giải thích bằng lời của bạn</label>
+      <textarea id="sexp" placeholder="Giải thích như đang dạy lại cho đồng nghiệp: vì sao làm vậy, gặp lỗi gì, sửa thế nào…"></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn dark" type="button" id="sgo">Nộp bài để chấm</button><button class="btn ghost" type="button" id="sdone">Chỉ đánh dấu xong</button></div>
+      <p class="muted small">Không dán dữ liệu khách hàng, mật khẩu hay tài liệu mật vào đây.</p>
+    </div>
+    <div class="panel out" id="sout" aria-live="polite"><p class="muted">Chọn tuần, điền 2 ô rồi bấm nộp. Nên tick checklist và làm quiz của tuần đó trước.</p></div>
+  </div>
+</section>
+
+<div class="keybox">
+  <b>Khóa AI để chấm điểm (không bắt buộc)</b>
+  <div class="small" id="keyst"></div>
+  <div class="row"><input class="inp" id="gkey" type="password" autocomplete="off" placeholder="Khóa Gemini API (AIza…)"><button class="btn ghost" type="button" id="gsave">Lưu khóa</button></div>
+  <div class="small muted" style="margin-top:6px">Khóa dùng chung với ⚙️ Cài đặt của PLT-Edu, chỉ lưu trên máy bạn (và tài khoản nếu bạn đăng nhập). Lấy khóa miễn phí tại aistudio.google.com.</div>
+</div>
+
+</div></main>
+<footer class="site"><div class="wrap"><span>Luôn dùng dữ liệu giả hoặc đã ẩn danh khi thực hành. Tiến độ lưu trên máy này và tự đồng bộ khi bạn đăng nhập.</span><a href="../claude/">Khóa 16 buổi Học Claude →</a></div></footer>
+
+<script src="../assets/js/lo-trinh-claude.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var KEY = 'plt-aiedu-lo-trinh-claude-v1', D = window.LTC, G = D.G, W = D.W, PJ = D.PJ;
+function $(i) { return document.getElementById(i); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+/* ---------- Lưu tiến độ (khóa plt-aiedu-* được eco.js đồng bộ lên tài khoản) ---------- */
+var S = { done: [], cur: 0, quiz: {}, score: {}, ck: {}, pj: { k: '', name: '', user: '', prob: '', feat: '', ms: [] } };
+try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) { S.done = Array.isArray(o.done) ? o.done : []; S.cur = o.cur || 0; S.quiz = o.quiz || {}; S.score = o.score || {}; S.ck = o.ck || {}; S.pj = Object.assign(S.pj, o.pj || {}); if (!Array.isArray(S.pj.ms)) S.pj.ms = []; } } catch (e) {}
+function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function save() { S.at = today(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function isDone(k) { return S.done.indexOf(k) >= 0; }
+function markDone(k) { if (!isDone(k)) S.done.push(k); }
+function ckList(k) { return Array.isArray(S.ck[k]) ? S.ck[k] : []; }
+
+/* ---------- Khóa Gemini dùng chung với PLT-Edu (pltedu_v1.settings) ---------- */
+function cfg() { try { var d = JSON.parse(localStorage.getItem('pltedu_v1')) || {}; return d.settings || {}; } catch (e) { return {}; } }
+function setKey(k) { var d; try { d = JSON.parse(localStorage.getItem('pltedu_v1')) || {}; } catch (e) { d = {}; } d.settings = Object.assign({ model: 'gemini-2.5-flash', apiKey: '', name: '' }, d.settings || {}); d.settings.apiKey = k; try { localStorage.setItem('pltedu_v1', JSON.stringify(d)); } catch (e) {} }
+function keyUI() { $('keyst').textContent = cfg().apiKey ? 'Đã có khóa: AI chấm prompt, chấm bài, ra thêm quiz và lập kế hoạch dự án.' : 'Chưa có khóa: trang chấm sơ bộ; mọi chỗ chấm đều có nút “Sao chép để AI chấm” để dán vào Claude hoặc Gemini.'; }
+$('gsave').onclick = function () { setKey($('gkey').value.trim()); $('gkey').value = ''; keyUI(); renderLesson(); };
+async function ai(prompt) {
+  var c = cfg(); if (!c.apiKey) return null;
+  var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(c.model || 'gemini-2.5-flash') + ':generateContent?key=' + encodeURIComponent(c.apiKey), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.3 } })
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  var j = await res.json(); var txt = j.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('');
+  return JSON.parse(txt.replace(/^```json|```$/g, ''));
+}
+async function copyText(b, text) { try { await navigator.clipboard.writeText(text); b.textContent = 'Đã sao chép'; } catch (e) { b.textContent = 'Không sao chép được'; } setTimeout(function () { b.textContent = b.dataset.label || 'Sao chép'; }, 1800); }
+
+/* ---------- Đầu trang ---------- */
+function curWeek() { var c = 1; while (c < 12 && isDone(c)) c++; return c; }
+function head() {
+  var n = S.done.length, sc = Object.keys(S.score).map(function (k) { return S.score[k]; }).filter(function (v) { return v > 0; });
+  $('doneCount').textContent = n; $('barFill').style.width = Math.round(n / 12 * 100) + '%';
+  $('avg').textContent = sc.length ? (sc.reduce(function (a, b) { return a + b; }, 0) / sc.length).toFixed(1) : '—';
+  var c = curWeek();
+  $('dots').innerHTML = W.map(function (_, i) { return '<a href="#tuan-' + (i + 1) + '" class="' + (isDone(i + 1) ? 'd ' : '') + (i + 1 === c && !isDone(c) ? 'c' : '') + '" title="Tuần ' + (i + 1) + ': ' + esc(W[i].t) + '">' + (i + 1) + '</a>'; }).join('');
+}
+
+/* ---------- Bài học tuần ---------- */
+function toc() {
+  var h = ''; G.forEach(function (g, gi) {
+    h += '<div class="part">' + (gi + 1) + '. ' + g + '</div>';
+    W.forEach(function (w, i) { if (w.g === gi) h += '<button type="button" data-w="' + i + '"' + (i === S.cur ? ' aria-current="true"' : '') + '><span class="n">' + (i + 1) + '</span><span class="t">' + esc(w.t) + '</span><span class="ok">' + (isDone(i + 1) ? '✓' : '') + '</span></button>'; });
+  });
+  $('toc').innerHTML = h;
+}
+$('toc').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) location.hash = 'tuan-' + (+b.dataset.w + 1); });
+var QW = null, qa = {};
+function quizHTML(list) { return list.map(function (q, i) { return '<div class="q" data-i="' + i + '"><p>' + (i + 1) + '. ' + esc(q[0]) + '</p><div class="opts">' + q[1].map(function (op, j) { return '<button class="opt" type="button" data-j="' + j + '">' + esc(op) + '</button>'; }).join('') + '</div><p class="fb"></p></div>'; }).join(''); }
+function renderLesson() {
+  var i = S.cur, w = W[i], k = i + 1, ck = ckList(k), pj = PJ.filter(function (p) { return p.k === S.pj.k; })[0];
+  QW = w.Q; qa = {};
+  $('lesson').innerHTML = '<div class="in">' +
+    '<span class="tag p' + (w.g + 1) + '">Giai đoạn ' + (w.g + 1) + ' · ' + esc(G[w.g]) + '</span>' +
+    '<h2>Tuần ' + k + ': ' + esc(w.t) + '</h2><p class="goal">' + esc(w.goal) + '</p>' +
+    '<div class="sec"><h3>Kiến thức cốt lõi</h3><ul class="points">' + w.K.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
+    '<div class="sec"><h3>Học từ nguồn chính thống</h3><div class="lk">' + w.L.map(function (l) { var ext = /^https:/.test(l[1]); return '<a href="' + l[1] + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(l[0]) + '<span>' + esc(l[2]) + '</span></a>'; }).join('') + '</div></div>' +
+    '<div class="sec"><h3>Các bước thực hành</h3><ol class="steps">' + w.B.map(function (x) { return '<li><span>' + esc(x) + '</span></li>'; }).join('') + '</ol></div>' +
+    '<div class="sec"><h3>Prompt mẫu</h3>' + w.M.map(function (m, j) { return '<div class="pm"><div class="h"><span>' + esc(m[0]) + '</span><button class="mini" type="button" data-cp="' + j + '" data-label="Sao chép">Sao chép</button></div><pre>' + esc(m[1]) + '</pre></div>'; }).join('') + '</div>' +
+    '<div class="sec"><h3>Mốc dự án cuối khóa</h3><div class="pjbox">' + (pj ? '<b>' + esc(S.pj.name || pj.t) + ':</b> ' : '<b>Chưa chọn dự án.</b> <a href="#du-an">Chọn ngay</a> · ') + esc(w.P) + '</div></div>' +
+    '<div class="sec"><h3>Checklist sản phẩm <span class="muted small" id="ckn">' + ck.length + '/' + w.C.length + '</span></h3><div class="cl">' + w.C.map(function (x, j) { return '<label><input type="checkbox" data-ck="' + j + '"' + (ck.indexOf(j) >= 0 ? ' checked' : '') + '>' + esc(x) + '</label>'; }).join('') + '</div><p class="muted small">Kết quả cần đạt: ' + esc(w.out) + '</p></div>' +
+    '<div class="sec"><h3>Kiểm tra nhanh</h3><div class="quiz" id="wq">' + quizHTML(QW) + '</div><p class="score" id="wqs"></p>' + (cfg().apiKey ? '<button class="mini" type="button" id="wqnew">AI ra thêm 3 câu</button>' : '') + '</div>' +
+    '<div class="done-row"><a class="btn dark" href="#nop-bai" id="toSubmit">Nộp bài tuần ' + k + '</a>' + (k < 12 ? '<a class="btn ghost" href="#tuan-' + (k + 1) + '">Tuần ' + (k + 1) + ' →</a>' : '') + (isDone(k) ? '<span class="muted">Đã xong' + (S.score[k] ? ' · ' + S.score[k] + '/5' : '') + '</span>' : '') + '</div>' +
+    '</div>';
+  $('toSubmit').onclick = function () { $('swk').value = String(k); sinfo(); };
+  var nq = $('wqnew'); if (nq) nq.onclick = async function () {
+    nq.disabled = true; nq.textContent = 'AI đang ra đề…';
+    try {
+      var r = await ai('Ra 3 câu trắc nghiệm tiếng Việt mức cơ bản để kiểm tra bài học tuần "' + w.t + '". Kiến thức: ' + w.K.join(' ').replace(/<[^>]+>/g, '') + ' Mỗi câu 3 lựa chọn, đúng 1 đáp án, không trùng các câu: ' + w.Q.map(function (q) { return q[0]; }).join(' | ') + '. Chỉ trả về JSON: [{"q":"câu hỏi","o":["A","B","C"],"a":chỉ số đáp án đúng,"e":"giải thích 1 câu"}]');
+      var list = (Array.isArray(r) ? r : []).filter(function (x) { return x && Array.isArray(x.o) && x.o.length >= 2 && x.a === (x.a | 0) && x.a >= 0 && x.a < x.o.length; }).slice(0, 3).map(function (x) { return [String(x.q), x.o.map(String), x.a, String(x.e || '')]; });
+      if (list.length) { QW = list; qa = {}; $('wq').innerHTML = quizHTML(QW); $('wqs').textContent = ''; }
+      nq.textContent = 'AI ra thêm 3 câu';
+    } catch (e) { nq.textContent = 'Chưa ra được đề, thử lại'; }
+    nq.disabled = false;
+  };
+}
+$('lesson').addEventListener('click', function (e) {
+  var cp = e.target.closest('[data-cp]'); if (cp) { copyText(cp, W[S.cur].M[+cp.dataset.cp][1]); return; }
+  var b = e.target.closest('.opt'); if (!b) return; var q = b.closest('.q'), i = +q.dataset.i; if (i in qa) return;
+  var j = +b.dataset.j, it = QW[i]; qa[i] = j === it[2];
+  q.querySelectorAll('.opt').forEach(function (x, n) { x.disabled = true; if (n === it[2]) x.classList.add('right'); else if (n === j) x.classList.add('wrong'); });
+  q.querySelector('.fb').innerHTML = (qa[i] ? '<b class="g">Đúng.</b> ' : '<b class="r">Chưa đúng.</b> ') + esc(it[3] || '');
+  if (Object.keys(qa).length === QW.length) {
+    var c = Object.keys(qa).filter(function (x) { return qa[x]; }).length, k = S.cur + 1;
+    $('wqs').innerHTML = '<b>' + c + '</b><span class="muted">/' + QW.length + ' câu đúng</span>';
+    S.quiz[k] = Math.max(S.quiz[k] || 0, Math.round(c / QW.length * 100)); save();
+  }
+});
+$('lesson').addEventListener('change', function (e) {
+  var c = e.target.closest('[data-ck]'); if (!c) return; var k = S.cur + 1, j = +c.dataset.ck, l = ckList(k).filter(function (x) { return x !== j; });
+  if (c.checked) l.push(j); S.ck[k] = l; save(); $('ckn').textContent = l.length + '/' + W[S.cur].C.length;
+});
+
+/* ---------- Dự án cuối khóa ---------- */
+function types() { $('types').innerHTML = PJ.map(function (p) { return '<button type="button" data-k="' + p.k + '" aria-pressed="' + (S.pj.k === p.k) + '"><b>' + esc(p.t) + '</b><span>' + esc(p.d) + '</span><span><i>' + esc(p.ex) + '</i></span></button>'; }).join(''); }
+$('types').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.pj.k = b.dataset.k; save(); types(); });
+['pjname', 'pjuser', 'pjprob', 'pjfeat'].forEach(function (id) { var f = { pjname: 'name', pjuser: 'user', pjprob: 'prob', pjfeat: 'feat' }[id]; $(id).value = S.pj[f] || ''; $(id).addEventListener('input', function () { S.pj[f] = $(id).value; save(); }); });
+function msDraw() {
+  var n = S.pj.ms.length; $('msbar').style.width = Math.round(n / 12 * 100) + '%';
+  $('ms').innerHTML = W.map(function (w, i) { return '<label><input type="checkbox" data-m="' + (i + 1) + '"' + (S.pj.ms.indexOf(i + 1) >= 0 ? ' checked' : '') + '><em>Tuần ' + (i + 1) + '</em><span>' + esc(w.P) + '</span></label>'; }).join('');
+}
+$('ms').addEventListener('change', function (e) { var c = e.target.closest('[data-m]'); if (!c) return; var m = +c.dataset.m; S.pj.ms = S.pj.ms.filter(function (x) { return x !== m; }); if (c.checked) S.pj.ms.push(m); save(); msDraw(); });
+function brief() {
+  var p = PJ.filter(function (x) { return x.k === S.pj.k; })[0];
+  return 'ĐỀ BÀI DỰ ÁN: ' + (S.pj.name || '[tên dự án]') + '\nLoại: ' + (p ? p.t : '[chọn loại dự án]') + '\n\nMục tiêu: giải quyết vấn đề sau cho ' + (S.pj.user || '[người dùng]') + ':\n' + (S.pj.prob || '[vấn đề]') + '\n\nTính năng chính:\n' + (S.pj.feat || '[3 tính năng]') +
+    '\n\nRàng buộc:\n- Giao diện và chú thích tiếng Việt có dấu.\n- Chạy được trên máy người dùng thật; nêu rõ nếu cần cài thêm gì.\n- Không dùng dữ liệu thật trong quá trình làm; dùng dữ liệu giả.\n- Không thêm thư viện khi chưa hỏi tôi.\n\nXong khi:\n- 3 tính năng chính chạy đúng với bộ dữ liệu giả.\n- Có hướng dẫn cài và sử dụng 1 trang.\n- Có test cho chức năng quan trọng nhất.\n\nCách làm việc: tôi đang học, hãy chia dự án thành các bước nhỏ theo tuần, giải thích ngắn mỗi phần trước khi viết code, và hỏi tôi tối đa 3 câu nếu thiếu thông tin.';
+}
+$('pjgo').onclick = async function () {
+  var o = $('pjout'), b = brief();
+  o.innerHTML = '<b>Đề bài để dán vào Project</b><pre>' + esc(b) + '</pre><div class="row" style="margin-top:10px"><button class="btn ghost" type="button" id="pjcp" data-label="Sao chép đề bài">Sao chép đề bài</button></div><div id="pjai"></div>';
+  $('pjcp').onclick = function () { copyText($('pjcp'), b); };
+  if (!cfg().apiKey || !S.pj.prob) return;
+  $('pjai').innerHTML = '<p class="muted">AI đang góp ý và chia kế hoạch…</p>';
+  try {
+    var r = await ai('Bạn là người hướng dẫn dự án cho học viên người Việt mới học lập trình với AI. Đọc đề bài dưới đây và chỉ trả về JSON: {"danh_gia":"1-2 câu: dự án vừa sức 12 tuần chưa","rui_ro":["tối đa 3 rủi ro"],"thu_hep":"nếu quá lớn, gợi ý phạm vi nhỏ hơn; không thì để trống","ban_mvp":["3 việc tối thiểu cho phiên bản đầu"]}\n\n' + b);
+    $('pjai').innerHTML = '<h3 style="margin-top:16px">Góp ý của AI</h3><p>' + esc(r.danh_gia) + '</p>' + (r.thu_hep ? '<p><b>Thu hẹp:</b> ' + esc(r.thu_hep) + '</p>' : '') + '<b>Rủi ro</b><ul>' + (r.rui_ro || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><b>Phiên bản đầu tiên nên có</b><ul>' + (r.ban_mvp || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+  } catch (e) { $('pjai').innerHTML = '<p class="muted">Chưa kết nối được AI (' + esc(e.message) + ').</p>'; }
+};
+
+/* ---------- Chấm prompt ---------- */
+var parts = { mt: /(mục tiêu|muốn|cần|để |nhằm|viết|tạo|làm)/i, bc: /(bối cảnh|hiện|đang|dự án|vì |cho |người dùng|đơn vị|file|dữ liệu)/i, rb: /(ràng buộc|không được|không dùng|chỉ |bắt buộc|phải|tối đa|giới hạn|tiếng việt|excel|định dạng)/i, xk: /(xong khi|kết quả|đầu ra|trả về|tiêu chí|kiểm tra|test|ví dụ|mẫu)/i };
+var SENS = /(\b\d{9,16}\b|cccd|cmnd|mật khẩu|password|số tài khoản|stk)/i;
+function chk() { var t = $('ptext').value; document.querySelectorAll('#chk div').forEach(function (d) { d.classList.toggle('y', t.length > 8 && parts[d.dataset.k].test(t)); }); $('privacy').hidden = !SENS.test(t); }
+$('ptext').addEventListener('input', chk);
+$('pex').onclick = function () { $('ptext').value = 'Mục tiêu: viết hàm VBA TachTen tách họ, tên đệm, tên từ cột họ tên.\nBối cảnh: dùng trong Excel 2016 ở văn phòng, dữ liệu có cả tên 2 chữ và 4 chữ.\nRàng buộc: chỉ dùng VBA thuần, không thư viện ngoài, chú thích tiếng Việt có dấu.\nXong khi: =TachTen(A2;1) trả về họ, =TachTen(A2;3) trả về tên; chạy đúng với 5 ví dụ gửi kèm.'; chk(); };
+$('pgo').onclick = async function () {
+  var t = $('ptext').value.trim(), o = $('pout');
+  if (t.length < 10) { o.innerHTML = '<p class="muted">Viết yêu cầu dài hơn một chút nhé.</p>'; return; }
+  var n = document.querySelectorAll('#chk div.y').length;
+  var P = 'Bạn là giảng viên dạy cách viết yêu cầu (prompt) cho Claude, chấm cho học viên người Việt mới học. Mẫu chuẩn gồm 4 phần: Mục tiêu, Bối cảnh, Ràng buộc, Xong khi nào. Chấm yêu cầu dưới đây và chỉ trả về JSON:\n{"diem":số nguyên 1-5,"co":{"muc_tieu":true/false,"boi_canh":true/false,"rang_buoc":true/false,"xong_khi":true/false},"nhan_xet":["tối đa 3 ý ngắn"],"viet_lai":"bản viết lại tốt hơn theo đúng 4 phần, giữ nguyên ý định"}\nThang: 5 = đủ 4 phần, rõ, đo được; 3 = đủ ý chính nhưng thiếu tiêu chí hoàn thành; 1 = mơ hồ. Nếu có dữ liệu cá nhân thật, mật khẩu, số tài khoản thì nhắc trong nhận xét.\nYÊU CẦU CỦA HỌC VIÊN:\n"""' + t + '"""';
+  if (!cfg().apiKey) {
+    o.innerHTML = '<div class="score"><b>' + Math.min(5, n + 1) + '</b><span class="muted">/5 · chấm sơ bộ</span></div><p class="muted">Trang đoán bạn có ' + n + '/4 phần. Muốn AI chấm kỹ và viết lại: sao chép rồi dán vào Claude hoặc Gemini, hoặc lưu khóa AI ở cuối trang.</p><button class="btn ghost" type="button" id="pcp" data-label="Sao chép để AI chấm">Sao chép để AI chấm</button>';
+    $('pcp').onclick = function () { copyText($('pcp'), P); }; return;
+  }
+  $('pgo').disabled = true; o.innerHTML = '<p class="muted">AI đang chấm…</p>';
+  try {
+    var r = await ai(P), c = r.co || {}, map = { mt: 'muc_tieu', bc: 'boi_canh', rb: 'rang_buoc', xk: 'xong_khi' };
+    document.querySelectorAll('#chk div').forEach(function (d) { d.classList.toggle('y', !!c[map[d.dataset.k]]); });
+    o.innerHTML = '<div class="score"><b>' + esc(r.diem) + '</b><span class="muted">/5 · AI chấm</span></div><ul>' + (r.nhan_xet || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><b>Bản viết lại</b><pre>' + esc(r.viet_lai) + '</pre><div class="row" style="margin-top:10px"><button class="btn ghost" type="button" id="pcp" data-label="Sao chép bản viết lại">Sao chép bản viết lại</button></div>';
+    $('pcp').onclick = function () { copyText($('pcp'), r.viet_lai || ''); };
+  } catch (e) { o.innerHTML = '<p class="muted">Chưa kết nối được AI (' + esc(e.message) + '). Kiểm tra khóa rồi thử lại.</p>'; }
+  $('pgo').disabled = false;
+};
+
+/* ---------- Nộp bài ---------- */
+$('swk').innerHTML = W.map(function (w, i) { return '<option value="' + (i + 1) + '">Tuần ' + (i + 1) + ': ' + esc(w.t) + '</option>'; }).join('');
+function sinfo() { var k = +$('swk').value, w = W[k - 1]; $('sinfo').textContent = 'Checklist: ' + ckList(k).length + '/' + w.C.length + ' · Quiz tuần: ' + (S.quiz[k] == null ? 'chưa làm' : S.quiz[k] + '%') + ' · Kết quả cần đạt: ' + w.out; }
+$('swk').onchange = sinfo;
+function toFive(p) { return p >= 90 ? 5 : p >= 75 ? 4 : p >= 60 ? 3 : p >= 40 ? 2 : 1; }
+function refresh() { head(); toc(); renderLesson(); }
+$('sdone').onclick = function () { var k = +$('swk').value; markDone(k); save(); refresh(); $('sout').innerHTML = '<p class="muted">Đã đánh dấu tuần ' + k + ' là xong (chưa có điểm).</p>'; };
+$('sgo').onclick = async function () {
+  var k = +$('swk').value, w = W[k - 1], did = $('sdid').value.trim(), ex = $('sexp').value.trim(), o = $('sout');
+  if (did.length < 15 || ex.length < 15) { o.innerHTML = '<p class="muted">Điền đủ cả 2 ô (mỗi ô vài câu) rồi nộp nhé.</p>'; return; }
+  var qz = S.quiz[k], qp = qz == null ? null : Math.round(qz * 0.3), ck = ckList(k).map(function (j) { return w.C[j]; });
+  var P = 'Bạn là người chấm bài tự học, công bằng và thẳng thắn, viết tiếng Việt. Chấm bài tuần ' + k + ' (' + w.t + ') theo thang:\n- Thực hành (0-40): mức đạt "Kết quả cần đạt" và checklist. Nếu học viên nói AI làm hộ toàn bộ thì tối đa 15.\n- Hiểu thật (0-30): phần tự giải thích có đúng kiến thức, có lý do, có nói lỗi gặp và cách sửa không. Giải thích chung chung thì tối đa 12.\nKiến thức tuần: ' + w.K.join(' ').replace(/<[^>]+>/g, '') + '\nCác bước: ' + w.B.join(' ') + '\nKết quả cần đạt: ' + w.out + '\nChecklist học viên tự tick: ' + (ck.length ? ck.join('; ') : '(chưa tick)') + ' / tổng ' + w.C.length + ' mục\nHỌC VIÊN ĐÃ LÀM: """' + did + '"""\nHỌC VIÊN TỰ GIẢI THÍCH: """' + ex + '"""\nChỉ trả về JSON: {"thuc_hanh":0-40,"hieu":0-30,"nhan_xet":["tối đa 3 ý, chỉ rõ chỗ cần làm thêm"],"cau_hoi_van":["2 câu hỏi kiểm tra hiểu thật"],"tu_lam":true/false}';
+  function show(th, hi, src, r) {
+    var tot = th + hi + (qp == null ? 0 : qp), max = qp == null ? 70 : 100, pct = Math.round(tot / max * 100), f = toFive(pct);
+    if (r && r.tu_lam === false) f = Math.min(f, 2); if (!r) f = Math.min(f, 3);
+    markDone(k); S.score[k] = f; save(); refresh();
+    o.innerHTML = '<div class="score"><b>' + f + '</b><span class="muted">/5 · ' + src + '</span></div><p>Thực hành ' + th + '/40 · Hiểu thật ' + hi + '/30 · Quiz ' + (qp == null ? 'chưa làm' : qp + '/30') + ' → ' + pct + '%</p>' +
+      (r ? '<ul>' + (r.nhan_xet || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><b>Câu hỏi kiểm tra hiểu thật</b><ul>' + (r.cau_hoi_van || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' :
+        '<p class="muted">Chấm sơ bộ theo checklist và mức chi tiết, tối đa 3 điểm. Muốn AI nhận xét kỹ: sao chép rồi dán vào Claude hoặc Gemini.</p><button class="btn ghost" type="button" id="scp" data-label="Sao chép để AI chấm">Sao chép để AI chấm</button>') +
+      (qp == null ? '<p class="muted small">Chưa có điểm quiz tuần này, điểm đang tính trên 70.</p>' : '');
+    var b = $('scp'); if (b) b.onclick = function () { copyText(b, P); };
+  }
+  if (!cfg().apiKey) { show(Math.round(ckList(k).length / w.C.length * 30) + Math.min(10, Math.round(did.length / 30)), Math.min(18, Math.round(ex.length / 14)), 'chấm sơ bộ', null); return; }
+  $('sgo').disabled = true; o.innerHTML = '<p class="muted">AI đang chấm…</p>';
+  try { var r = await ai(P); show(Math.max(0, Math.min(40, +r.thuc_hanh || 0)), Math.max(0, Math.min(30, +r.hieu || 0)), 'AI chấm', r); }
+  catch (e) { o.innerHTML = '<p class="muted">Chưa kết nối được AI (' + esc(e.message) + '). Kiểm tra khóa rồi thử lại.</p>'; }
+  $('sgo').disabled = false;
+};
+
+/* ---------- Chuyển mục theo hash ---------- */
+function route() {
+  var v = (location.hash || '#bai-hoc').slice(1), wk = /^tuan-(\d+)$/.exec(v);
+  if (wk) { var n = Math.min(12, Math.max(1, +wk[1])); S.cur = n - 1; save(); v = 'bai-hoc'; toc(); renderLesson(); }
+  if (!$('v-' + v)) v = 'bai-hoc';
+  if (v === 'nop-bai') sinfo();
+  document.querySelectorAll('.view').forEach(function (s) { s.hidden = s.id !== 'v-' + v; });
+  document.querySelectorAll('nav.tabs a').forEach(function (a) { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (wk) { var l = $('lesson'); if (l && l.getBoundingClientRect().top < 0) l.scrollIntoView(); }
+}
+window.addEventListener('hashchange', route);
+
+$('swk').value = String(S.cur + 1);
+keyUI(); head(); toc(); renderLesson(); types(); msDraw(); route();
+})();
+</script>
+</body>
+</html>
