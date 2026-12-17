@@ -1,5 +1,5 @@
-/* Dữ liệu khóa AI cho Người đi làm: 16 buổi × 120 phút.
-   Phần 1–2: buổi 1–8 (file này). Phần 3–4: buổi 9–16 (lessons-di-lam-2.js).
+/* Dữ liệu khóa AI cho Người đi làm: 18 buổi × 120 phút.
+   Phần 1–2: buổi 1–8 (file này). Phần 3–4: buổi 9–16 (lessons-di-lam-2.js). Phần 5: buổi 17–18 (lessons-di-lam-3.js).
    n = ghi chú cho người dạy; ep = mô tả cảnh tiếng Anh để tạo ảnh (docs/prompt-anh-di-lam.csv). */
 window.AIEDU_LEVEL = {
 key: "plt-aiedu-di-lam-v1",
